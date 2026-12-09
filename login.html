@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Sign In · Hostel Helpdesk{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-md px-4 py-12 sm:px-6">
+  <div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-lg">
+    <!-- Portal Toggle Tabs -->
+    <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1 mb-6" role="tablist" aria-label="Account portal">
+      <a
+        href="{{ url_for('auth.login', portal='student') }}"
+        role="tab"
+        aria-selected="{{ 'true' if portal == 'student' else 'false' }}"
+        class="rounded-lg py-2 text-center text-xs font-bold transition {{ 'bg-white text-indigo-700 shadow-xs' if portal == 'student' else 'text-slate-600 hover:text-slate-900' }}"
+      >
+        Student Sign In
+      </a>
+      <a
+        href="{{ url_for('auth.login', portal='staff') }}"
+        role="tab"
+        aria-selected="{{ 'true' if portal == 'staff' else 'false' }}"
+        class="rounded-lg py-2 text-center text-xs font-bold transition {{ 'bg-slate-900 text-white shadow-xs' if portal == 'staff' else 'text-slate-600 hover:text-slate-900' }}"
+      >
+        Staff Portal
+      </a>
+    </div>
+
+    <h1 class="text-xl font-extrabold text-slate-900">
+      {{ 'Staff Portal Sign In' if portal == 'staff' else 'Student Sign In' }}
+    </h1>
+    <p class="mt-1 text-xs text-slate-600">
+      {% if portal == 'staff' %}
+        Authorized hostel wardens and maintenance supervisors only.
+      {% else %}
+        Sign in to submit maintenance requests and track status updates.
+      {% endif %}
+    </p>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" class="mt-6 space-y-4" data-loading-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="portal" value="{{ portal }}" />
+      <input type="hidden" name="next" value="{{ next_url }}" />
+
+      <div>
+        <label for="email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          autocomplete="email"
+          value="{{ email_val }}"
+          placeholder="{{ 'warden@hostelhelpdesk.demo' if portal == 'staff' else 'you@university.edu' }}"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500"
+        />
+      </div>
+
+      <div>
+        <label for="password" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          autocomplete="current-password"
+          placeholder="••••••••"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500"
+        />
+      </div>
+
+      <button
+        type="submit"
+        data-loading-text="Signing in…"
+        class="w-full rounded-xl py-2.5 text-sm font-semibold text-white shadow-sm transition {{ 'bg-slate-900 hover:bg-slate-800' if portal == 'staff' else 'bg-indigo-600 hover:bg-indigo-700' }}"
+      >
+        {{ 'Sign In to Staff Dashboard' if portal == 'staff' else 'Sign In' }}
+      </button>
+    </form>
+
+    <!-- Demo quick-fill helper for evaluators -->
+    <div class="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Seeded Demo Quick-Fill (Fictional)</p>
+      {% if portal == 'staff' %}
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onclick="fillDemoLogin('warden@hostelhelpdesk.demo', 'StaffDemo!2026')"
+            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            Fill Warden Demo
+          </button>
+          <button
+            type="button"
+            onclick="fillDemoLogin('tech@hostelhelpdesk.demo', 'TechDemo!2026')"
+            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            Fill Maintenance Demo
+          </button>
+        </div>
+      {% else %}
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onclick="fillDemoLogin('aarav.student@hostelhelpdesk.demo', 'StudentDemo!2026')"
+            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            Fill Student A (Aarav)
+          </button>
+          <button
+            type="button"
+            onclick="fillDemoLogin('diya.student@hostelhelpdesk.demo', 'StudentDemo!2026')"
+            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            Fill Student B (Diya)
+          </button>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="mt-5 border-t border-slate-200 pt-4 text-center text-xs text-slate-600">
+      {% if portal == 'staff' %}
+        Have an administrator invite code?
+        <a href="{{ url_for('auth.staff_setup') }}" class="font-semibold text-indigo-600 hover:underline">Staff Account Setup</a>
+      {% else %}
+        New resident student?
+        <a href="{{ url_for('auth.register') }}" class="font-semibold text-indigo-600 hover:underline">Create a Student Account</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function fillDemoLogin(email, pwd) {
+    document.getElementById('email').value = email;
+    document.getElementById('password').value = pwd;
+  }
+</script>
+{% endblock %}

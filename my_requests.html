@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, urgency_badge %}
+{% block title %}My Requests · Hostel Helpdesk{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  <!-- Header -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900">My Maintenance Requests</h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Showing only requests submitted by <strong>{{ current_user.full_name }}</strong> ({{ current_user.hostel_block }}, Room {{ current_user.room_number }}).
+      </p>
+    </div>
+    <a href="{{ url_for('student.new_request') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition">
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      </svg>
+      Submit New Request
+    </a>
+  </div>
+
+  <!-- Summary Counters -->
+  <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+      <p class="text-xs font-semibold text-slate-500">Total</p>
+      <p class="mt-1 text-2xl font-extrabold text-slate-900">{{ counts.total }}</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+      <p class="text-xs font-semibold text-slate-500">Open</p>
+      <p class="mt-1 text-2xl font-extrabold text-indigo-600">{{ counts.open }}</p>
+    </div>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+      <p class="text-xs font-semibold text-slate-500">Resolved</p>
+      <p class="mt-1 text-2xl font-extrabold text-emerald-600">{{ counts.resolved }}</p>
+    </div>
+  </div>
+
+  <!-- Search & Filter -->
+  <form method="GET" action="{{ url_for('student.my_requests') }}" class="mb-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
+    <div class="flex-1">
+      <label for="search-q" class="sr-only">Search your requests</label>
+      <input
+        id="search-q"
+        name="q"
+        type="search"
+        value="{{ search_q }}"
+        placeholder="Search by tracking #, title, or category…"
+        class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+      />
+    </div>
+    <div>
+      <label for="status-filter" class="sr-only">Filter by status</label>
+      <select id="status-filter" name="status" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm">
+        <option value="">All Statuses</option>
+        {% for st in statuses %}
+          <option value="{{ st }}" {{ 'selected' if status_filter == st else '' }}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="flex gap-2">
+      <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Filter</button>
+      {% if search_q or status_filter %}
+        <a href="{{ url_for('student.my_requests') }}" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Requests List -->
+  {% if not items %}
+    <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+        </svg>
+      </div>
+      <h2 class="text-base font-bold text-slate-900">No requests found</h2>
+      <p class="mt-1 text-sm text-slate-600">
+        {% if search_q or status_filter %}
+          Try clearing your filters to see all your submitted requests.
+        {% else %}
+          Have a plumbing, electrical, Wi-Fi, or room safety issue? Log it here so hostel staff can track and fix it.
+        {% endif %}
+      </p>
+      <a href="{{ url_for('student.new_request') }}" class="mt-5 inline-flex rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
+        Report an Issue
+      </a>
+    </div>
+  {% else %}
+    <div class="space-y-4">
+      {% for item in items %}
+        {% set req = item.req %}
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs hover:border-indigo-300 transition">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-lg bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-800">{{ req.tracking_number }}</span>
+                {{ status_badge(req.status) }}
+                {{ urgency_badge(req.urgency) }}
+                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">{{ req.category|category_label }}</span>
+                {% if item.is_overdue %}
+                  <span class="badge badge-overdue" title="{{ item.overdue_reason }}">Overdue SLA</span>
+                {% endif %}
+                {% if req.is_demo %}
+                  <span class="badge badge-demo">Demo Data</span>
+                {% endif %}
+              </div>
+
+              <h2 class="text-base font-bold text-slate-900">
+                <a href="{{ url_for('student.request_detail', tracking_number=req.tracking_number) }}" class="hover:text-indigo-700">
+                  {{ req.title }}
+                </a>
+              </h2>
+
+              <p class="text-xs text-slate-500">
+                Location: <span class="font-medium text-slate-700">{{ req.hostel_block }}, Room {{ req.room_number }}</span>
+                · Submitted <time class="local-time" datetime="{{ req.created_at|iso_utc }}">{{ req.created_at|human_utc }}</time>
+                {% if req.assigned_staff %}
+                  · Handler: <span class="font-medium text-slate-700">{{ req.assigned_staff.full_name }}</span>
+                {% endif %}
+              </p>
+
+              {% if item.latest_update %}
+                <div class="mt-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
+                  <span class="font-semibold text-slate-900">
+                    Latest update ({{ 'Staff' if item.latest_update.author_role == 'staff' else 'You' }}):
+                  </span>
+                  {{ item.latest_update.body }}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="shrink-0">
+              <a
+                href="{{ url_for('student.request_detail', tracking_number=req.tracking_number) }}"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition"
+              >
+                Track &amp; History
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Access Denied · Hostel Helpdesk{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-xl px-4 py-20 text-center">
+  <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
+    <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+    </svg>
+  </div>
+  <h1 class="text-2xl font-extrabold text-slate-900">403 · Access Denied</h1>
+  <p class="mt-2 text-sm text-slate-600">
+    {{ error.description if error and error.description else "You do not have permission to view or modify this resource. Hostel Helpdesk enforces strict role and ownership boundaries on the server." }}
+  </p>
+  <div class="mt-6 flex justify-center gap-3">
+    <a href="{{ url_for('main.index') }}" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Back to Home</a>
+    {% if current_user and current_user.is_student %}
+      <a href="{{ url_for('student.my_requests') }}" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Go to My Requests</a>
+    {% elif current_user and current_user.is_staff %}
+      <a href="{{ url_for('staff.dashboard') }}" class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">Go to Staff Dashboard</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% macro status_badge(status) %}
+  {% set cls = {
+    'New': 'badge-status-new',
+    'Acknowledged': 'badge-status-acknowledged',
+    'In Progress': 'badge-status-in-progress',
+    'Waiting for Parts': 'badge-status-waiting',
+    'Resolved': 'badge-status-resolved'
+  }.get(status, 'badge-status-new') %}
+  <span class="badge {{ cls }}">
+    <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+    {{ status }}
+  </span>
+{% endmacro %}
+
+{% macro urgency_badge(urgency) %}
+  {% set cls = {
+    'high': 'badge-urgency-high',
+    'medium': 'badge-urgency-medium',
+    'low': 'badge-urgency-low'
+  }.get(urgency, 'badge-urgency-low') %}
+  <span class="badge {{ cls }}">{{ urgency|title }} Urgency</span>
+{% endmacro %}

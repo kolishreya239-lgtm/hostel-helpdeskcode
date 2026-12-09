@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backend Setup Required · Hostel Helpdesk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-6">
+  <div class="max-w-2xl w-full rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-2xl">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold text-white">Backend Configuration Required</h1>
+        <p class="text-sm text-slate-400">Hostel Helpdesk requires a real database and session secret before starting.</p>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 mb-6 text-sm text-rose-200">
+      <p class="font-semibold mb-1">Missing or placeholder environment variables:</p>
+      <ul class="list-disc list-inside space-y-0.5 font-mono text-xs">
+        {% for var in missing_vars %}
+          <li>{{ var }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="space-y-4 text-sm text-slate-300">
+      <p>
+        For security and cross-device persistence, Hostel Helpdesk <strong>does not simulate a database with browser localStorage</strong>.
+        Configure your backend environment variables first:
+      </p>
+
+      <pre class="overflow-x-auto rounded-xl bg-slate-950 border border-slate-800 p-4 text-xs text-emerald-300 font-mono">cp .env.example .env
+# Edit .env and set:
+#   DATABASE_URL=sqlite:///./hostel_helpdesk.db   (or your PostgreSQL / Supabase URI)
+#   SECRET_KEY=&lt;output of: python -c "import secrets; print(secrets.token_hex(32))"&gt;
+
+python -m app.cli init-db
+python -m app.cli seed
+python run.py</pre>
+
+      <p class="text-xs text-slate-400">
+        See <code class="text-slate-200">README.md</code> and <code class="text-slate-200">.env.example</code> for full local and Supabase PostgreSQL deployment instructions.
+      </p>
+    </div>
+  </div>
+</body>
+</html>
